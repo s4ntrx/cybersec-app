@@ -51,9 +51,12 @@ export function renderMarkdown(markdown, resolveLink) {
         }
         const id = slugger.slug(text);
         if (depth <= 3) headings.push({ id, text, depth });
-        return `<h${depth} id="${id}">${stripEmoji(inline)}</h${depth}>\n`;
+        return `<h${depth} id="${id}">${stripEmoji(inline)}<a class="anchor" href="#${id}" aria-label="Link to this section">#</a></h${depth}>\n`;
       },
       code({ text, lang }) {
+        if ((lang || "").split(/\s/)[0].toLowerCase() === "mermaid") {
+          return `<div class="mermaid-block" data-diagram="${escapeHtml(text)}"><pre data-language="diagram source"><code>${escapeHtml(text)}</code></pre></div>\n`;
+        }
         const { html, language } = highlightCode(text, lang);
         const label = language === "mermaid" ? "diagram source" : language;
         return `<pre data-language="${escapeHtml(label)}"><code class="hljs">${html}</code></pre>\n`;

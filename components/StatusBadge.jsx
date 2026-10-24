@@ -1,6 +1,6 @@
 const styles = {
-  reviewed: "border-green/40 text-green",
-  draft: "border-amber/40 text-amber",
+  reviewed: "border-green/40 bg-green/10 text-green",
+  draft: "border-amber/40 bg-amber/10 text-amber",
   none: "border-line text-muted",
 };
 
@@ -13,5 +13,5 @@ export function statusKind(status) {
 
 export default function StatusBadge({ status }) {
   const [kind, label] = statusKind(status);
-  return <span className={`inline-flex items-center rounded border px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-wider ${styles[kind]}`}>{label}</span>;
+  return <span className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[0.68rem] font-bold uppercase tracking-wider ${styles[kind]}`}>{label}</span>;
 }

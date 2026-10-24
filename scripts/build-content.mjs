@@ -12,8 +12,9 @@
  * The script runs before `next dev` and `next build`. If the repository root is not reachable
  * (for example Vercel with "include files outside the Root Directory" switched off) it reuses the snapshot.
  */
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import MiniSearch from "minisearch";
@@ -21,12 +22,14 @@ import { searchOptions } from "../lib/search-options.mjs";
 import { renderMarkdown, stripEmoji, stripTags } from "./lib/markdown.mjs";
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const repoRoot = path.resolve(process.env.CONTENT_REPO_ROOT || path.join(appRoot, ".."));
+let repoRoot = path.resolve(process.env.CONTENT_REPO_ROOT || path.join(appRoot, ".."));
+let downloadedCommit = null;
 const snapshotPath = path.join(appRoot, "content", "knowledge.json");
 const searchIndexPath = path.join(appRoot, "public", "search-index.json");
 
-const REPO_URL = "https://github.com/s4ntrx/Cybersecurity-Threats-Guide";
-const BRANCH = "main";
+const GUIDE_REPO = process.env.CONTENT_REPO || "s4ntrx/Cybersecurity-Threats-Guide";
+const BRANCH = process.env.CONTENT_BRANCH || "main";
+const REPO_URL = `https://github.com/${GUIDE_REPO}`;
 const CATEGORY_DIR = /^(\d{2})-(.+)$/;
 const SCRIPT_EXTENSIONS = new Map([[".py", "python"], [".sh", "bash"], [".json", "json"], [".csv", "text"], [".txt", "text"], [".yml", "yaml"], [".yaml", "yaml"]]);
 const SKIP_DIRS = new Set(["__pycache__", "node_modules", ".git", ".venv", "venv"]);
@@ -38,6 +41,7 @@ const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace
 const titleCase = (text) => text.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 function gitCommit() {
+  if (downloadedCommit) return downloadedCommit;
   if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 7);
   if (process.env.CONTENT_NO_GIT) return null;                       // used when producing the committed snapshot
   try {
@@ -229,7 +233,17 @@ function build() {
     }
     const abs = path.join(repoRoot, topic.readme);
     const markdown = fs.readFileSync(abs, "utf8");
-    const { html, headings, title } = renderMarkdown(markdown, linkResolverFor(abs));
+    let display = markdown
+      .replace(/^>\s*\*\*Last reviewed:.*\n?/m, "")
+      .replace(/^##\s+Standards mapping\s*$[\s\S]*?(?=^##\s|(?![\s\S]))/m, "");
+    // A "What it is" section that is one plain paragraph becomes the page's lead text, so it is not shown twice.
+    const intro = section(markdown, "What it is");
+    const plainIntro = intro && !/\n\s*\n/.test(intro) && !/\]\(|[*_`<>|]/.test(intro);
+    topic.lead = plainIntro ? intro.replace(/\s+/g, " ").trim() : null;
+    if (plainIntro) display = display.replace(/^##\s+What it is\s*$[\s\S]*?(?=^##\s|(?![\s\S]))/m, "");
+    const { html, headings, title } = renderMarkdown(display, linkResolverFor(abs));
+    topic.readingMinutes = Math.max(1, Math.round(stripTags(html).split(/\s+/).length / 200));
+    topic.hasDiagram = html.includes("mermaid-block");
     const meta = markdown.match(/\*\*Last reviewed:\*\*\s*(\d{4}-\d{2}-\d{2})/);
     const status = markdown.match(/\*\*Status:\*\*\s*([^|\n]+)/);
     topic.title = title || topic.title;
@@ -286,8 +300,37 @@ function writeSearchIndex(knowledge) {
   return documents.length;
 }
 
-function main() {
-  const haveRepo = fs.existsSync(repoRoot) && fs.readdirSync(repoRoot).some((n) => CATEGORY_DIR.test(n));
+const hasCategories = (dir) => fs.existsSync(dir) && fs.readdirSync(dir).some((n) => CATEGORY_DIR.test(n));
+
+/** Standalone deployments (this app in its own repository) fetch the guide repository from GitHub at build time. */
+async function downloadGuide() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "guide-"));
+  const response = await fetch(`https://codeload.github.com/${GUIDE_REPO}/tar.gz/refs/heads/${BRANCH}`);
+  if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}`);
+  const archive = path.join(dir, "repo.tgz");
+  fs.writeFileSync(archive, Buffer.from(await response.arrayBuffer()));
+  execFileSync("tar", ["-xzf", archive, "-C", dir, "--strip-components=1"]);
+  fs.rmSync(archive);
+  let commit = null;
+  try {
+    const meta = await (await fetch(`https://api.github.com/repos/${GUIDE_REPO}/commits/${BRANCH}`, { headers: { Accept: "application/vnd.github+json" } })).json();
+    commit = meta.sha ? meta.sha.slice(0, 7) : null;
+  } catch { /* the commit id is cosmetic */ }
+  return { dir, commit };
+}
+
+async function main() {
+  if (!hasCategories(repoRoot) && !process.env.CONTENT_OFFLINE) {
+    try {
+      const got = await downloadGuide();
+      repoRoot = got.dir;
+      downloadedCommit = got.commit;
+      console.log(`[content] downloaded ${GUIDE_REPO}@${BRANCH} from GitHub`);
+    } catch (error) {
+      console.warn(`[content] could not download ${GUIDE_REPO}: ${error.message}`);
+    }
+  }
+  const haveRepo = hasCategories(repoRoot);
   let knowledge;
   if (haveRepo) {
     knowledge = build();
@@ -307,4 +350,4 @@ function main() {
   console.log(`[content] ${knowledge.categories.length} categories, ${knowledge.topics.length} topics, ${scriptTotal} scripts, ${documents} search documents`);
 }
 
-main();
+await main();

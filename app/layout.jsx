@@ -10,16 +10,24 @@ export const metadata = {
   title: { default: "Cybersecurity Threats Guide", template: "%s | Cybersecurity Threats Guide" },
   description,
   openGraph: { title: "Cybersecurity Threats Guide", description, type: "website", siteName: "Cybersecurity Threats Guide" },
-  twitter: { card: "summary", title: "Cybersecurity Threats Guide", description },
+  twitter: { card: "summary_large_image", title: "Cybersecurity Threats Guide", description },
 };
 
-export const viewport = { themeColor: "#020608", colorScheme: "dark" };
+export const viewport = {
+  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#05090d" }, { media: "(prefers-color-scheme: light)", color: "#f5f9fb" }],
+};
+
+/** Runs before first paint so the saved theme never flashes. */
+const themeScript = `try{var t=localStorage.getItem("theme");if(!t){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body className="bg-bg font-mono text-ink antialiased">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-cyan focus:px-3 focus:py-2 focus:text-bg">
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="antialiased">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-cyan focus:px-3 focus:py-2 focus:text-on-accent">
           Skip to content
         </a>
         <SiteHeader />

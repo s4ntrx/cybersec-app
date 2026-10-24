@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import CategoryIcon from "@/components/CategoryIcon";
+import CategoryIcon, { accentOf } from "@/components/CategoryIcon";
+import ProseHtml from "@/components/ProseHtml";
 import TopicCard from "@/components/TopicCard";
 import { categories, getCategory, githubTreeUrl, topicsOf } from "@/lib/content";
 
@@ -16,6 +17,7 @@ export default async function CategoryPage({ params }) {
   const category = getCategory((await params).category);
   if (!category) notFound();
   const topics = topicsOf(category.slug);
+  const accent = accentOf(category.slug);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -23,19 +25,20 @@ export default async function CategoryPage({ params }) {
         <Link href="/" className="hover:text-cyan">Home</Link> <span aria-hidden="true">/</span> <span className="text-ink">{category.title}</span>
       </nav>
 
-      <header className="mt-6 flex items-start gap-5">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-cyan">
-          <CategoryIcon slug={category.slug} className="size-7" />
+      <header className="mt-8 flex flex-col gap-6 rounded-2xl border border-line bg-surface p-8 sm:flex-row sm:items-start" style={{ borderTop: `3px solid ${accent}` }}>
+        <span className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-2" style={{ color: accent }}>
+          <CategoryIcon slug={category.slug} className="size-8" />
         </span>
         <div>
-          <p className="text-sm font-bold text-cyan">{category.number}</p>
-          <h1 className="text-3xl font-bold text-white sm:text-4xl">{category.title}</h1>
-          <p className="mt-3 max-w-3xl leading-relaxed text-muted">{category.summary}</p>
+          <p className="font-mono text-sm text-muted">Category {category.number}</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-strong sm:text-4xl">{category.title}</h1>
+          <p className="mt-3 max-w-3xl text-lg leading-relaxed text-muted">{category.summary}</p>
+          <p className="mt-4 text-sm text-muted">{topics.length} topics, {category.scriptCount} scripts</p>
         </div>
       </header>
 
       <section aria-labelledby="topics-heading" className="mt-12">
-        <h2 id="topics-heading" className="text-xl font-bold text-white">{topics.length} topics, {category.scriptCount} scripts</h2>
+        <h2 id="topics-heading" className="text-xl font-bold text-strong">Topics</h2>
         <ul className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {topics.map((topic) => (
             <li key={topic.slug}><TopicCard topic={topic} /></li>
@@ -44,9 +47,9 @@ export default async function CategoryPage({ params }) {
       </section>
 
       {category.html && (
-        <details className="mt-14 rounded-md border border-line bg-surface">
-          <summary className="cursor-pointer select-none px-5 py-4 font-bold text-white">Read the full category guide</summary>
-          <div className="prose-guide border-t border-line px-5 pb-6 pt-4" dangerouslySetInnerHTML={{ __html: category.html }} />
+        <details className="group mt-14 rounded-xl border border-line bg-surface">
+          <summary className="cursor-pointer select-none px-6 py-4 font-bold text-strong">Read the full category guide</summary>
+          <ProseHtml html={category.html} className="border-t border-line px-6 pb-8 pt-4" />
         </details>
       )}
 

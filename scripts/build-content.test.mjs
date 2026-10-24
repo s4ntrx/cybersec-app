@@ -63,3 +63,19 @@ test("scripts keep their source and a summary", () => {
     }
   }
 });
+
+test("a lead paragraph shown in the page header is not repeated in the body", () => {
+  const withLead = knowledge.topics.filter((t) => t.lead);
+  assert.ok(withLead.length >= 10);
+  for (const topic of withLead) {
+    const body = topic.html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+    assert.ok(!body.includes(topic.lead.slice(0, 60)), `${topic.slug} repeats its lead`);
+  }
+});
+
+test("topic pages do not repeat the metadata line or the standards table in the body", () => {
+  for (const topic of knowledge.topics.filter((t) => t.mapping.length)) {
+    assert.ok(!topic.html.includes("Last reviewed:"), `${topic.slug} shows the review line twice`);
+    assert.ok(!/<th[^>]*>Framework<\/th>/.test(topic.html), `${topic.slug} shows the standards table twice`);
+  }
+});
