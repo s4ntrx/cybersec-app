@@ -8,9 +8,10 @@
   },
   "scripts": {
     "content": "node scripts/build-content.mjs",
-    "predev": "npm run content",
+    "themes": "node scripts/generate-themes.mjs",
+    "predev": "npm run themes && npm run content",
     "dev": "next dev",
-    "prebuild": "npm run content",
+    "prebuild": "npm run themes && npm run content",
     "build": "next build",
     "start": "next start",
     "test": "node --test scripts/*.test.mjs",

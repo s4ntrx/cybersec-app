@@ -1,46 +1,11 @@
 @import "tailwindcss";
 
-/* Design tokens. Dark is the default; light follows the visitor's system or their saved choice. */
+@import "./themes.css";
+
+/* Colours live in themes.css (generated from lib/palettes.mjs). Fonts shared by every theme: */
 :root {
-  color-scheme: dark;
-  --bg: #05090d;
-  --surface: #0a1219;
-  --surface-2: #0f1b25;
-  --line: #17323f;
-  --ink: #c7dbe6;
-  --strong: #f3fbff;
-  --muted: #8cabba;
-  --cyan: #22d3ee;
-  --green: #34f5a8;
-  --amber: #fbbf24;
-  --red: #fb4b6d;
-  --sky: #5eb8ff;
-  --orange: #fb923c;
-  --code-bg: #070e14;
-  --line-number: #4b7080;
-  --on-accent: #031014;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f5f9fb;
-  --surface: #ffffff;
-  --surface-2: #edf4f8;
-  --line: #d2e0e8;
-  --ink: #284252;
-  --strong: #07171f;
-  --muted: #4d6b7a;
-  --cyan: #0a7690;
-  --green: #0b7a4d;
-  --amber: #8a5a00;
-  --red: #c0234a;
-  --sky: #1f6fb4;
-  --orange: #b4560b;
-  --code-bg: #eff5f8;
-  --line-number: #7f9aa8;
-  --on-accent: #ffffff;
 }
 
 @theme inline {
@@ -63,18 +28,15 @@
 @layer base {
   html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 8rem; }
   body { min-height: 100vh; font-family: var(--font-sans); color: var(--ink); background: var(--bg); }
+  h1, h2, h3, h4 { font-family: var(--font-heading); }
   :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 4px; }
   ::selection { background: color-mix(in srgb, var(--cyan) 30%, transparent); }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 }
 
 @layer components {
-  .theme-icon-light { display: none; }
-  [data-theme="light"] .theme-icon-light { display: block; }
-  [data-theme="light"] .theme-icon-dark { display: none; }
-
   /* Long-form reading: sans-serif, comfortable measure, monospace only for code. */
-  .prose-guide { font-size: 1.0625rem; line-height: 1.8; max-width: 46rem; }
+  .prose-guide { font-family: var(--font-prose); font-size: 1.0625rem; line-height: 1.8; max-width: 46rem; }
   .prose-guide > * + * { margin-top: 1.1rem; }
   .prose-guide > :first-child, .prose-guide > h2:first-child { margin-top: 0; }
   .prose-guide { overflow-wrap: anywhere; min-width: 0; }

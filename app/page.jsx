@@ -25,7 +25,7 @@ export default function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden border-b border-line">
-        <div className="absolute inset-0 opacity-50" style={heroBackdrop} aria-hidden="true" />
+        <div className="absolute inset-0" style={{ ...heroBackdrop, opacity: "var(--hero-grid)" }} aria-hidden="true" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:py-24 lg:grid-cols-[1.25fr_0.95fr]">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-cyan">

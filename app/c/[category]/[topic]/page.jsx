@@ -66,7 +66,7 @@ export default async function TopicPage({ params }) {
       <header className="mt-8 max-w-4xl space-y-5">
         <p className="text-sm font-bold uppercase tracking-[0.14em]" style={{ color: accent }}>{category.title}</p>
         <h1 className="text-4xl font-bold leading-tight tracking-tight text-strong sm:text-5xl">{topic.title}</h1>
-        {topic.lead && <p className="max-w-3xl text-lg leading-relaxed text-ink/90 sm:text-xl">{topic.lead}</p>}
+        {topic.lead && <p className="max-w-3xl text-lg leading-relaxed text-ink/90 sm:text-xl" style={{ fontFamily: "var(--font-prose)" }}>{topic.lead}</p>}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
           <StatusBadge status={topic.status} />
           <span>{topic.lastReviewed ? `Reviewed ${formatDate(topic.lastReviewed)}` : "No review date recorded"}</span>
