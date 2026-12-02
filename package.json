@@ -8,29 +8,28 @@
   },
   "scripts": {
     "content": "node scripts/build-content.mjs",
-    "themes": "node scripts/generate-themes.mjs",
-    "predev": "npm run themes && npm run content",
+    "predev": "npm run content",
     "dev": "next dev",
-    "prebuild": "npm run themes && npm run content",
+    "prebuild": "npm run content",
     "build": "next build",
     "start": "next start",
     "test": "node --test scripts/*.test.mjs",
     "check-links": "node scripts/check-links.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
     "github-slugger": "^2.0.0",
     "highlight.js": "^11.11.1",
-    "lucide-react": "^1.55.0",
-    "marked": "^18.1.0",
-    "mermaid": "^11.17.2",
+    "lucide-react": "^1.76.0",
+    "marked": "^18.1.2",
     "minisearch": "^7.2.0",
     "next": "^16.4.0",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
-    "postcss": "^8.5.0",
+    "postcss": "^8.5.31",
     "tailwindcss": "^4.3.3"
   }
 }

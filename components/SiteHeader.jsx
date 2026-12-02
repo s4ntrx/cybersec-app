@@ -1,26 +1,32 @@
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
-import CategoryNav from "./CategoryNav";
-import SearchTrigger from "./SearchTrigger";
-import ThemePicker from "./ThemePicker";
-import { categories, repoUrl } from "@/lib/content";
+import { Search } from "lucide-react";
+import HeaderSearch from "./HeaderSearch";
+import Logo from "./Logo";
+import MobileNav from "./MobileNav";
+import ThemeToggle from "./ThemeToggle";
+import { repoUrl } from "@/lib/content";
 
-export default function SiteHeader() {
+const navLink = "rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas hover:text-brand";
+
+export default function SiteHeader({ navItems }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2.5 font-bold text-strong">
-          <ShieldCheck className="size-6 text-cyan" aria-hidden="true" />
-          <span className="hidden sm:inline">Cybersecurity Threats Guide</span>
-          <span className="sm:hidden">Threats Guide</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <SearchTrigger />
-          <a href={repoUrl} target="_blank" rel="noopener noreferrer" className="hidden h-9 items-center rounded-md px-3 text-sm text-ink transition-colors hover:text-cyan sm:inline-flex">GitHub</a>
-          <ThemePicker />
-        </div>
+    <header className="sticky top-0 z-40 h-16 border-b border-line bg-surface">
+      <div className="flex h-full items-center gap-3 px-4 lg:px-6">
+        <MobileNav items={navItems} />
+        <Link href="/" className="shrink-0 rounded-md" aria-label="S4NTRX Cybersecurity Academy home"><Logo className="h-8 text-heading sm:h-9" /></Link>
+        <div className="flex flex-1 justify-center px-2 lg:px-8"><HeaderSearch /></div>
+        <nav aria-label="Main" className="ml-auto flex items-center gap-1 md:ml-0">
+          <Link href="/search/" className={`${navLink} md:hidden`}>
+            <Search className="size-5" aria-hidden="true" />
+            <span className="sr-only">Search</span>
+          </Link>
+          <Link href="/modules/" className={`${navLink} hidden lg:block`}>Modules</Link>
+          <Link href="/scripts/" className={`${navLink} hidden lg:block`}>Scripts</Link>
+          <Link href="/standards/" className={`${navLink} hidden sm:block`}>Standards</Link>
+          <a href={repoUrl} className={`${navLink} hidden sm:block`} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <ThemeToggle />
+        </nav>
       </div>
-      <CategoryNav categories={categories.map(({ slug, title, number }) => ({ slug, title, number }))} />
     </header>
   );
 }
