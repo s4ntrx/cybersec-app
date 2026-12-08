@@ -10,7 +10,10 @@ export default function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div className="space-y-4">
           <Logo className="h-10 text-white" />
-          <p className="max-w-xs leading-relaxed">Educational material for defenders. Only test systems you own or have written permission to test.</p>
+          <p className="max-w-xs leading-relaxed">
+            Educational material for defenders. Only test systems you own or have written permission to test.{" "}
+            <Link href="/rules/" className="text-white underline underline-offset-2">Read the rules of use</Link>.
+          </p>
         </div>
         <nav aria-label="Footer learning links">
           <p className="mb-3 font-semibold text-white">Learn</p>
@@ -19,6 +22,7 @@ export default function SiteFooter() {
             <li><Link href="/scripts/" className={link}>Python scripts</Link></li>
             <li><Link href="/standards/" className={link}>Security standards</Link></li>
             <li><Link href="/search/" className={link}>Search</Link></li>
+            <li><Link href="/rules/" className={link}>Rules of use</Link></li>
           </ul>
         </nav>
         <nav aria-label="Footer categories">
@@ -37,7 +41,7 @@ export default function SiteFooter() {
           </p>
           <p>
             Content built {formatDate(generatedAt)}
-            {source.commit ? <> from commit <code className="rounded bg-navy-deep px-1.5 py-0.5 font-mono text-xs text-white">{source.commit}</code></> : null}.
+            {source.commit ? <> from guide commit <a href={`${repoUrl}/commit/${source.commit}`} className="font-mono text-xs text-white underline underline-offset-2" target="_blank" rel="noopener noreferrer">{source.commit}</a></> : null}.
           </p>
           <p>MIT licensed. By S4NTRX.sec</p>
         </div>

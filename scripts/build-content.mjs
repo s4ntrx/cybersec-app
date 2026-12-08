@@ -296,7 +296,6 @@ function main() {
     console.log(`[content] built from repository at ${repoRoot}`);
   } else if (fs.existsSync(snapshotPath)) {
     knowledge = JSON.parse(fs.readFileSync(snapshotPath, "utf8"));
-    knowledge.source.commit = gitCommit() ?? knowledge.source.commit;
     fs.writeFileSync(snapshotPath, JSON.stringify(knowledge));
     console.log("[content] repository folders not found; using the committed snapshot content/knowledge.json");
   } else {

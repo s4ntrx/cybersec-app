@@ -2,10 +2,12 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CircleCheck, ExternalLink, FileCode2, TriangleAlert } from "lucide-react";
 import { Breadcrumb, Page } from "@/components/PageHeader";
+import { LabSafetyNotice } from "@/components/LabSafetyNotice";
 import Quiz from "@/components/Quiz";
 import StatusBadge from "@/components/StatusBadge";
 import { formatDate, getCategory, getTopic, githubFileUrl, githubTreeUrl, identifiersOf, topics, topicsOf } from "@/lib/content";
 import { buildQuiz, lessonMap, objectivesOf, splitSections } from "@/lib/lesson";
+import { isLabPath } from "@/lib/safety.mjs";
 import { card, cardLink, chip } from "@/lib/ui";
 
 export const dynamicParams = false;
@@ -59,6 +61,7 @@ export default async function TopicPage({ params }) {
   const next = siblings[position + 1];
   const previous = siblings[position - 1];
   const identifiers = identifiersOf(topic);
+  const isLab = isLabPath(topic.dir);
 
   const { lead, sections } = topic.virtual ? { lead: "", sections: [] } : splitSections(topic.html);
   const body = sections.filter((s) => s.kind !== "references");
@@ -68,6 +71,7 @@ export default async function TopicPage({ params }) {
   const map = lessonMap(topic, sections, quiz.length > 0);
 
   const toc = [
+    isLab && { id: "lab-safety", text: "Lab safety rules" },
     objectives.length > 0 && { id: "objectives", text: "Learning objectives" },
     ...body.map((s) => ({ id: s.id, text: s.title })),
     topic.scripts.length > 0 && { id: "labs", text: "Practical Python labs" },
@@ -117,6 +121,8 @@ export default async function TopicPage({ params }) {
           This page is a draft: its scripts were tested in a lab, but its references still need an independent review.
         </p>
       )}
+
+      {isLab && <div className="mt-4"><LabSafetyNotice /></div>}
 
       <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_16rem]">
         <article className="min-w-0 space-y-6">

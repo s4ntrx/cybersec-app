@@ -8,6 +8,7 @@ export default function sitemap() {
     entry("/standards/"),
     entry("/modules/"),
     entry("/scripts/"),
+    entry("/rules/"),
     ...categories.map((c) => entry(`/c/${c.slug}/`)),
     ...topics.flatMap((t) => [
       entry(`/c/${t.category}/${t.slug}/`, t.lastReviewed ?? generatedAt),

@@ -1,4 +1,4 @@
-import { Code2, Home, LayoutGrid, Library, ShieldCheck } from "lucide-react";
+import { Code2, Home, LayoutGrid, Library, ShieldAlert, ShieldCheck } from "lucide-react";
 
 const accent = { fill: "var(--color-brand)", fillOpacity: 0.2, stroke: "var(--color-brand)" };
 
@@ -55,7 +55,7 @@ const art = {
   ),
 };
 
-const plain = { overview: Home, modules: LayoutGrid, scripts: Code2, standards: Library };
+const plain = { overview: Home, modules: LayoutGrid, scripts: Code2, standards: Library, rules: ShieldAlert };
 
 export default function CategoryIcon({ slug, className = "size-5" }) {
   if (art[slug]) {

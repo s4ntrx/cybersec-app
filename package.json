@@ -8,6 +8,7 @@
   },
   "scripts": {
     "content": "node scripts/build-content.mjs",
+    "sync": "node scripts/sync-content.mjs",
     "predev": "npm run content",
     "dev": "next dev",
     "prebuild": "npm run content",

@@ -43,6 +43,18 @@ npm run check-links   # with the site running: crawl every page and link
 4. Reads the review date, status and standards table from the topic README (see `TOPIC_TEMPLATE.md` in the repo root).
 5. Writes `content/knowledge.json` and `public/search-index.json`.
 
+## Updating the site when the guide changes
+
+This repository deploys without the guide folders, so the site shows the committed snapshot in `content/knowledge.json`. A new commit in the guide repository changes nothing here until the snapshot is refreshed:
+
+```bash
+npm run sync        # clones or updates .guide/ and rebuilds content/knowledge.json
+git add content/knowledge.json
+git commit -m "Refresh content from guide"
+```
+
+Vercel redeploys on push. The footer shows the guide commit the content came from. After each deploy, check the topic and script counts on the home page.
+
 ## Project layout
 
 ```

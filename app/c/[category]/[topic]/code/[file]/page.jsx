@@ -1,9 +1,12 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink, ShieldAlert, Terminal } from "lucide-react";
 import CopyButton from "@/components/CopyButton";
+import { LabScriptNotice } from "@/components/LabSafetyNotice";
 import { Breadcrumb, Page } from "@/components/PageHeader";
 import { getCategory, getScript, getTopic, githubFileUrl, topics } from "@/lib/content";
 import { highlightedLines } from "@/lib/code";
+import { isLabPath } from "@/lib/safety.mjs";
 import { card, chip } from "@/lib/ui";
 
 export const dynamicParams = false;
@@ -55,8 +58,12 @@ export default async function ScriptPage({ params }) {
 
       <p className="mt-4 flex items-start gap-3 rounded-lg border border-warn/25 bg-warn-soft p-4 text-sm text-ink">
         <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden="true" />
-        Run security tools only on systems you own or have written permission to test.
+        <span>
+          Run security tools only on systems you own or have written permission to test. Read the{" "}
+          <Link href="/rules/" className="font-medium text-brand-dark underline underline-offset-2">rules of use</Link>.
+        </span>
       </p>
+      {isLabPath(script.path) && <LabScriptNotice categorySlug={category.slug} topicSlug={topic.slug} />}
 
       {runnable && (
         <section aria-labelledby="run-heading" className="mt-8">
